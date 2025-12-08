@@ -171,7 +171,7 @@ pub struct MintAccount<'info> {
     pub token_program: UncheckedAccount<'info>,
 
     /// System program
-    pub system_program: Program<'info, System>,
+    pub system_program: Program<'in fo, System>,
 
     /// Rent sysvar
     pub rent: Sysvar<'info, Rent>,
