@@ -278,9 +278,70 @@ pub mod my_project {
       let cpi_assign=CpiContext::new(ctx.accounts.token_program.to_account_info(),accounts_assign)
       system_program::assign(cpi_assign,ctx.accounts.token_program.key())
 
+      let init_metadata_pointer=match
+      spl_token_2022::extension::metadata_pointer::instruction::initialize(
+        &Token2022::id(),
+        ctx.accounts.mint.key(),
+        Some(ctx.accounts.nft_a.key()),
+        Some(ctx.accounts.nft.key())
+      )
+      {
+        Ok(v)=>v
+         Err(_) => {
+            return err!(ProgramErrorCode::CantInitializeMetadataPointer);
+        }
+      }
+      invoke(init_metadata_pointer,[ctx.accounts.mint.to_account_info(),ctx.accounts.nft_a.to_account_info()])
+      let initialize_mint=InitializeMint2{
+        mint:ctx.accounts.mint.to_account_info()
+      }
+      let cpi_initialize=CpiContext::new(ctx.accounts.token_program.to_account_info(),initialize_mint)
+      initialize_mint2(cpi_initialize,0,ctx.accounts.nft_a.to_account_info(),None)
+      let seeds = b"nft_authority";
+    let bump = ctx.bumps.nft_authority;
+    let signer: &[&[&[u8]]] = &[&[seeds, &[bump]]];
 
+      let init_token_metadata=spl_token_metadata_interface::instruction::initialize(
+        spl_token_2022::id()
+        ctx.accounts.mint.to_account_info(),
+        ctx.accounts.nft_a.to_account_info(),
+        Some(ctx.accounts.mint.to_account_info()),
+        Some(ctx.accounts.nft_a.to_account_info()),
+        "Beaver".to_string(),
+        "BVA".to_string(),
+        "https://arweave.net/MHK3Iopy0GgvDoM7LkkiAdg7pQqExuuWvedApCnzfj0".to_string()
+      )
+      invoke_signed(
+        init_token_metadata,
+        [ctx.accounts.mint.to_account_info(),ctx.accounts.nft_a.to_account_info()]
+        signer
+      )
+      let field=spl_token_metadata_interface::instruction::update_field(
+          spl_token_2022::id(),
+          ctx.accounts.mint.key(),
+          ctx.accounts.nft_a.key(),
+          spl_token_metadata_interface::state::Field::Key("level".to_string()),
+          "1".to_string()
+      )
 
-      
+      let cpi_field=CpiContext::new(field,[ctx.accounts.mint.to_account_info(),ctx.accounts.nft_a.to_account_info()],signer)
+      let associated=associated_token::Create{
+           payer:ctx.accounts.signer.to_account_info(),
+           associated_token:ctx.accounts.associated_token.to_account_info(),
+           authority:ctx.accounts.signer.to_account_info(),
+           mint:ctx.accounts.mint.to_account_info(),
+           token_program:ctx.accounts.token_program.to_account_info(),
+           system_program:ctx.accounts.system_program.to_account_info()
+      } 
+      let cpi_associated=CpiContext::new(associated,ctx.accounts.token_program.to_account_info())
+      associated::create(cpi_associated)
+      let mint_account=token_2022::MintTo{
+        mint:ctx.accounts.mint.to_account_info()
+        to:ctx.accounts.token_account.to_account_info()
+        authority:ctx.accounts.nft_a.to_account_info()
+      }
+      let cpi_mint=CpiContext::new_with_signer(mint_account,ctx.accounts.token_program.to_account_info(),signers)
+      token_2022::mint_to(cpi_mint,ctx.1)
     }
     
   }
