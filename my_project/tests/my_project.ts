@@ -8,9 +8,8 @@ describe("my_project", () => {
 
   const program = anchor.workspace.myProject as Program<MyProject>;
 
-  it("Is initialized!", async () => {
-    // Add your test here.
-    const tx = await program.methods.initialize().rpc();
-    console.log("Your transaction signature", tx);
+  it("loads program", async () => {
+    // Placeholder test so the suite compiles while AMM account setup tests are added.
+    console.log("Program ID:", program.programId.toBase58());
   });
 });
